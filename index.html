@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BrewLab Coffee — Science Meets Specialty Coffee</title>
+  <link rel="icon" type="image/png" href="brewlab_logo.png" />
+  <meta name="description" content="BrewLab Coffee is a premium specialty coffee shop blending scientific precision with artisan craftsmanship. Explore our menu, story, and interactive coffee catch game!" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            outfit: ['Outfit', 'sans-serif'],
+            playfair: ['"Playfair Display"', 'serif'],
+          },
+          colors: {
+            espresso: '#1C0A00',
+            roast:    '#3B1A08',
+            amber:    '#C87941',
+            cream:    '#F5E6D3',
+            latte:    '#D4A96A',
+            steam:    '#FFF8F0',
+          },
+          animation: {
+            'fade-in-up': 'fadeInUp 0.7s ease forwards',
+            'float':      'float 3s ease-in-out infinite',
+            'steam':      'steam 2s ease-in-out infinite',
+          },
+          keyframes: {
+            fadeInUp: {
+              '0%':   { opacity: 0, transform: 'translateY(30px)' },
+              '100%': { opacity: 1, transform: 'translateY(0)' },
+            },
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%':      { transform: 'translateY(-12px)' },
+            },
+            steam: {
+              '0%, 100%': { opacity: 0.3, transform: 'translateY(0) scaleX(1)' },
+              '50%':      { opacity: 0.8, transform: 'translateY(-8px) scaleX(1.2)' },
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { font-family: 'Outfit', sans-serif; background-color: #1C0A00; }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #1C0A00; }
+    ::-webkit-scrollbar-thumb { background: #C87941; border-radius: 3px; }
+
+    /* ── Nav Glass ── */
+    .nav-glass {
+      background: rgba(28, 10, 0, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(200, 121, 65, 0.2);
+    }
+
+    /* ── Hero Gradient ── */
+    .hero-bg {
+      background: radial-gradient(ellipse at 60% 50%, #3B1A08 0%, #1C0A00 70%);
+    }
+
+    /* ── Section card ── */
+    .card-glow {
+      background: rgba(59, 26, 8, 0.6);
+      border: 1px solid rgba(200, 121, 65, 0.2);
+      backdrop-filter: blur(8px);
+      transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+    }
+    .card-glow:hover {
+      border-color: rgba(200, 121, 65, 0.6);
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px rgba(200, 121, 65, 0.15);
+    }
+
+    /* ── FAQ accordion ── */
+    .faq-answer { max-height: 0; overflow: hidden; transition: max-height 0.4s ease, padding 0.3s ease; }
+    .faq-item.open .faq-answer { max-height: 300px; padding-top: 0.75rem; }
+    .faq-item.open .faq-chevron { transform: rotate(180deg); }
+    .faq-chevron { transition: transform 0.3s ease; }
+
+    /* ── Game Canvas ── */
+    #gameCanvas {
+      background: linear-gradient(180deg, #0d0500 0%, #1C0A00 60%, #2a1005 100%);
+      border: 2px solid #C87941;
+      border-radius: 12px;
+      display: block;
+      image-rendering: pixelated;
+      box-shadow: 0 0 40px rgba(200,121,65,0.25), 0 0 80px rgba(200,121,65,0.1), inset 0 0 30px rgba(0,0,0,0.5);
+    }
+
+    /* ── Particle bg dots ── */
+    .particle { position: absolute; border-radius: 50%; pointer-events: none; animation: float 4s ease-in-out infinite; }
+
+    /* ── Stat counter ── */
+    .stat-number { font-variant-numeric: tabular-nums; }
+
+    /* ── Section reveal ── */
+    .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── Gradient text ── */
+    .gradient-text {
+      background: linear-gradient(135deg, #C87941, #F5E6D3, #C87941);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ── Pill badge ── */
+    .badge { background: rgba(200, 121, 65, 0.15); border: 1px solid rgba(200, 121, 65, 0.4); }
+
+    /* ── Divider wave ── */
+    .section-divider { height: 60px; background: linear-gradient(to bottom right, transparent 49%, rgba(200,121,65,0.05) 50%); }
+
+    /* ── Nav link hover ── */
+    .nav-link { position: relative; }
+    .nav-link::after { content:''; position:absolute; left:0; bottom:-2px; width:0; height:2px; background:#C87941; transition:width 0.3s; }
+    .nav-link:hover::after { width:100%; }
+  </style>
+</head>
+<body class="text-cream font-outfit overflow-x-hidden">
+
+  <!-- ════════════════════════════════════
+       NAVIGATION
+  ════════════════════════════════════ -->
+  <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 nav-glass">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <!-- Logo -->
+      <div class="flex items-center gap-3">
+        <img src="brewlab_logo.png" alt="BrewLab Coffee Logo" class="w-11 h-11 rounded-full object-cover shadow-lg shadow-amber/30 border border-amber/30" />
+        <span class="text-xl font-bold tracking-tight">Brew<span class="text-amber">Lab</span></span>
+      </div>
+
+      <!-- Desktop Nav -->
+      <ul class="hidden md:flex items-center gap-8 text-sm font-medium text-cream/80">
+        <li><a href="#about"    class="nav-link hover:text-cream transition-colors">About</a></li>
+        <li><a href="#services" class="nav-link hover:text-cream transition-colors">Menu & Services</a></li>
+        <li><a href="#mission"  class="nav-link hover:text-cream transition-colors">Our Story</a></li>
+        <li><a href="#game"     class="nav-link hover:text-cream transition-colors">Play</a></li>
+        <li><a href="#faq"      class="nav-link hover:text-cream transition-colors">FAQ</a></li>
+      </ul>
+
+      <!-- CTA -->
+      <a href="#services" class="hidden md:flex items-center gap-2 bg-amber hover:bg-latte text-espresso font-semibold text-sm px-5 py-2.5 rounded-full transition-all duration-300 hover:shadow-lg hover:shadow-amber/30 hover:-translate-y-0.5">
+        Order Now
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+      </a>
+
+      <!-- Mobile Hamburger -->
+      <button id="mobileMenuBtn" class="md:hidden text-cream/80 hover:text-amber transition-colors">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+
+    <!-- Mobile Dropdown -->
+    <div id="mobileMenu" class="hidden md:hidden px-6 pb-4 flex flex-col gap-4 text-sm font-medium text-cream/80 border-t border-amber/10 mt-2 pt-4">
+      <a href="#about"    class="hover:text-amber transition-colors" onclick="closeMobileMenu()">About</a>
+      <a href="#services" class="hover:text-amber transition-colors" onclick="closeMobileMenu()">Menu & Services</a>
+      <a href="#mission"  class="hover:text-amber transition-colors" onclick="closeMobileMenu()">Our Story</a>
+      <a href="#game"     class="hover:text-amber transition-colors" onclick="closeMobileMenu()">Play</a>
+      <a href="#faq"      class="hover:text-amber transition-colors" onclick="closeMobileMenu()">FAQ</a>
+    </div>
+  </nav>
+
+  <!-- ════════════════════════════════════
+       HERO
+  ════════════════════════════════════ -->
+  <section class="hero-bg min-h-screen flex items-center justify-center relative overflow-hidden pt-20">
+
+    <!-- Decorative particles -->
+    <div class="particle w-2 h-2 bg-amber/20 top-1/4 left-1/5" style="animation-delay:0s"></div>
+    <div class="particle w-1.5 h-1.5 bg-latte/30 top-1/3 right-1/4" style="animation-delay:1s"></div>
+    <div class="particle w-3 h-3 bg-amber/10 bottom-1/3 left-1/3" style="animation-delay:2s"></div>
+    <div class="particle w-1 h-1 bg-cream/20 top-2/3 right-1/5" style="animation-delay:0.5s"></div>
+
+    <!-- Large decorative circle -->
+    <div class="absolute right-[-10%] top-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full border border-amber/10 opacity-40" style="background: radial-gradient(circle, rgba(200,121,65,0.08) 0%, transparent 70%)"></div>
+    <div class="absolute right-[-5%] top-1/2 -translate-y-1/2 w-[400px] h-[400px] rounded-full border border-amber/20 opacity-30"></div>
+
+    <div class="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-12 items-center">
+      <!-- Text -->
+      <div class="text-center md:text-left">
+        <span class="badge inline-flex items-center gap-2 px-4 py-2 rounded-full text-amber text-xs font-semibold tracking-widest uppercase mb-6">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber animate-pulse"></span>
+          Specialty Coffee Experience
+        </span>
+        <h1 class="font-playfair text-5xl md:text-7xl font-bold text-cream leading-tight mb-6">
+          Where Science<br/>
+          <em class="gradient-text not-italic">Meets the Cup.</em>
+        </h1>
+        <p class="text-cream/70 text-lg md:text-xl leading-relaxed mb-8 max-w-lg">
+          BrewLab Coffee applies lab-precision techniques to artisan coffee — from bean sourcing to extraction ratios — 
+          delivering a cup that's consistently extraordinary.
+        </p>
+        <div class="flex flex-wrap gap-4 justify-center md:justify-start">
+          <a href="#services" id="hero-cta-explore" class="bg-amber hover:bg-latte text-espresso font-bold px-8 py-4 rounded-full transition-all duration-300 hover:shadow-xl hover:shadow-amber/30 hover:-translate-y-1">
+            Explore Our Menu
+          </a>
+          <a href="#game" id="hero-cta-game" class="border border-amber/50 hover:border-amber text-cream font-medium px-8 py-4 rounded-full transition-all duration-300 hover:bg-amber/10">
+            🎮 Play the Game
+          </a>
+        </div>
+
+        <!-- Stats -->
+        <div class="flex gap-8 mt-12 justify-center md:justify-start">
+          <div>
+            <div class="stat-number text-3xl font-bold text-amber">48+</div>
+            <div class="text-cream/50 text-sm">Brew Methods</div>
+          </div>
+          <div class="w-px bg-amber/20"></div>
+          <div>
+            <div class="stat-number text-3xl font-bold text-amber">12</div>
+            <div class="text-cream/50 text-sm">Origin Beans</div>
+          </div>
+          <div class="w-px bg-amber/20"></div>
+          <div>
+            <div class="stat-number text-3xl font-bold text-amber">4.9★</div>
+            <div class="text-cream/50 text-sm">Average Rating</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hero visual: illustrated cup -->
+      <div class="flex justify-center animate-float">
+        <div class="relative">
+          <!-- Cup SVG illustration -->
+          <svg width="320" height="340" viewBox="0 0 320 340" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Steam lines -->
+            <path d="M130 60 Q122 40 130 20 Q138 0 130 -15" stroke="#C87941" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.6" class="animate-steam"/>
+            <path d="M160 50 Q152 30 160 10 Q168 -10 160 -25" stroke="#D4A96A" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.5" style="animation-delay:0.5s" class="animate-steam"/>
+            <path d="M190 60 Q182 40 190 20 Q198 0 190 -15" stroke="#C87941" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.6" style="animation-delay:1s" class="animate-steam"/>
+            <!-- Saucer -->
+            <ellipse cx="160" cy="290" rx="110" ry="18" fill="#3B1A08" stroke="#C87941" stroke-width="1.5"/>
+            <ellipse cx="160" cy="285" rx="80" ry="10" fill="#2a1005"/>
+            <!-- Cup body -->
+            <path d="M90 120 L115 280 Q160 300 205 280 L230 120 Z" fill="#3B1A08" stroke="#C87941" stroke-width="2"/>
+            <!-- Cup rim -->
+            <ellipse cx="160" cy="120" rx="70" ry="18" fill="#2a1005" stroke="#C87941" stroke-width="2"/>
+            <!-- Coffee surface -->
+            <ellipse cx="160" cy="120" rx="62" ry="15" fill="#5C2E0A"/>
+            <!-- Latte art – heart -->
+            <path d="M148 114 Q148 108 154 108 Q160 108 160 114 Q160 108 166 108 Q172 108 172 114 Q172 120 160 126 Q148 120 148 114 Z" fill="#C87941" opacity="0.7"/>
+            <!-- Cup handle -->
+            <path d="M230 150 Q270 150 270 190 Q270 230 230 230" stroke="#C87941" stroke-width="14" stroke-linecap="round" fill="none"/>
+            <path d="M230 150 Q262 150 262 190 Q262 222 230 222" stroke="#3B1A08" stroke-width="8" stroke-linecap="round" fill="none"/>
+            <!-- Flask/beaker accent on cup -->
+            <rect x="140" y="195" width="40" height="30" rx="4" fill="none" stroke="#C87941" stroke-width="1.5" opacity="0.5"/>
+            <path d="M148 195 L148 185 L172 185 L172 195" stroke="#C87941" stroke-width="1.5" fill="none" opacity="0.5"/>
+            <path d="M145 210 Q160 218 175 210" stroke="#C87941" stroke-width="1" fill="none" opacity="0.4"/>
+          </svg>
+          <!-- Glow behind cup -->
+          <div class="absolute inset-0 rounded-full blur-3xl opacity-20" style="background: radial-gradient(circle, #C87941 0%, transparent 60%); z-index: -1;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scroll indicator -->
+    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 animate-bounce">
+      <span class="text-cream/40 text-xs tracking-widest uppercase">Scroll</span>
+      <svg class="w-5 h-5 text-amber/60" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════
+       ABOUT — WHAT MAKES US STAND OUT
+  ════════════════════════════════════ -->
+  <section id="about" class="py-24 relative">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="text-center mb-16 reveal">
+        <span class="badge inline-block px-4 py-1.5 rounded-full text-amber text-xs font-semibold tracking-widest uppercase mb-4">What Sets Us Apart</span>
+        <h2 class="font-playfair text-4xl md:text-5xl font-bold text-cream mb-4">Coffee, Engineered<br/>to <em class="gradient-text not-italic">Perfection.</em></h2>
+        <p class="text-cream/60 text-lg max-w-2xl mx-auto">We don't just brew coffee — we design the experience with precision, passion, and a whole lot of science.</p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-6 reveal">
+        <!-- Card 1 -->
+        <div class="card-glow rounded-2xl p-8 text-center">
+          <div class="w-16 h-16 rounded-2xl bg-amber/10 border border-amber/20 flex items-center justify-center mx-auto mb-6">
+            <svg class="w-8 h-8 text-amber" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/>
+            </svg>
+          </div>
+          <h3 class="text-cream font-bold text-xl mb-3">Lab-Precision Brewing</h3>
+          <p class="text-cream/60 text-sm leading-relaxed">Every cup is calibrated — water temperature to the degree, extraction time to the second, grind size to the micron. Consistency is our baseline.</p>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="card-glow rounded-2xl p-8 text-center" style="transform: translateY(-16px);">
+          <div class="w-16 h-16 rounded-2xl bg-amber/10 border border-amber/20 flex items-center justify-center mx-auto mb-6">
+            <svg class="w-8 h-8 text-amber" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </div>
+          <h3 class="text-cream font-bold text-xl mb-3">Single-Origin Sourced</h3>
+          <p class="text-cream/60 text-sm leading-relaxed">We partner directly with farms in Ethiopia, Colombia, and Guatemala — traceable beans, fair pay, and cup profiles with distinct terroir character.</p>
+          <span class="inline-block mt-4 text-xs text-amber border border-amber/30 rounded-full px-3 py-1">12 Origins Rotated Seasonally</span>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="card-glow rounded-2xl p-8 text-center">
+          <div class="w-16 h-16 rounded-2xl bg-amber/10 border border-amber/20 flex items-center justify-center mx-auto mb-6">
+            <svg class="w-8 h-8 text-amber" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+            </svg>
+          </div>
+          <h3 class="text-cream font-bold text-xl mb-3">Experience-First Design</h3>
+          <p class="text-cream/60 text-sm leading-relaxed">Our space is thoughtfully designed for focus, conversation, or community — ergonomic seating, tuned acoustics, and a warm lab-chic aesthetic.</p>
+        </div>
+      </div>
+
+      <!-- Differentiators strip -->
+      <div class="mt-16 grid sm:grid-cols-2 lg:grid-cols-4 gap-4 reveal">
+        <div class="flex items-center gap-3 bg-roast/40 border border-amber/10 rounded-xl px-5 py-4">
+          <span class="text-2xl">⚗️</span>
+          <div><div class="text-cream font-semibold text-sm">Cold Brew Reactor</div><div class="text-cream/50 text-xs">24h nitrogen-infused</div></div>
+        </div>
+        <div class="flex items-center gap-3 bg-roast/40 border border-amber/10 rounded-xl px-5 py-4">
+          <span class="text-2xl">🔬</span>
+          <div><div class="text-cream font-semibold text-sm">Tasting Lab</div><div class="text-cream/50 text-xs">Monthly cupping events</div></div>
+        </div>
+        <div class="flex items-center gap-3 bg-roast/40 border border-amber/10 rounded-xl px-5 py-4">
+          <span class="text-2xl">🌱</span>
+          <div><div class="text-cream font-semibold text-sm">Zero-Waste Pledge</div><div class="text-cream/50 text-xs">Compostable everything</div></div>
+        </div>
+        <div class="flex items-center gap-3 bg-roast/40 border border-amber/10 rounded-xl px-5 py-4">
+          <span class="text-2xl">📱</span>
+          <div><div class="text-cream font-semibold text-sm">Brew Subscription</div><div class="text-cream/50 text-xs">Beans delivered monthly</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════
+       SERVICES / MENU
+  ════════════════════════════════════ -->
+  <section id="services" class="py-24 bg-roast/20">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="text-center mb-16 reveal">
+        <span class="badge inline-block px-4 py-1.5 rounded-full text-amber text-xs font-semibold tracking-widest uppercase mb-4">Menu & Services</span>
+        <h2 class="font-playfair text-4xl md:text-5xl font-bold text-cream mb-4">Crafted for Every <em class="gradient-text not-italic">Palate.</em></h2>
+        <p class="text-cream/60 text-lg max-w-xl mx-auto">From a classic espresso to a nitrogen-charged cold brew — we have a brew for every mood and moment.</p>
+      </div>
+
+      <!-- Menu Tabs -->
+      <div class="flex flex-wrap gap-3 justify-center mb-10 reveal">
+        <button onclick="filterMenu('all')"     class="menu-tab active-tab px-6 py-2.5 rounded-full text-sm font-semibold border border-amber/40 text-amber transition-all" data-tab="all">All</button>
+        <button onclick="filterMenu('espresso')" class="menu-tab px-6 py-2.5 rounded-full text-sm font-semibold border border-cream/20 text-cream/60 hover:border-amber/40 hover:text-amber transition-all" data-tab="espresso">Espresso</button>
+        <button onclick="filterMenu('cold')"     class="menu-tab px-6 py-2.5 rounded-full text-sm font-semibold border border-cream/20 text-cream/60 hover:border-amber/40 hover:text-amber transition-all" data-tab="cold">Cold Brew</button>
+        <button onclick="filterMenu('pour')"     class="menu-tab px-6 py-2.5 rounded-full text-sm font-semibold border border-cream/20 text-cream/60 hover:border-amber/40 hover:text-amber transition-all" data-tab="pour">Pour Over</button>
+        <button onclick="filterMenu('food')"     class="menu-tab px-6 py-2.5 rounded-full text-sm font-semibold border border-cream/20 text-cream/60 hover:border-amber/40 hover:text-amber transition-all" data-tab="food">Bites</button>
+      </div>
+
+      <div id="menuGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 reveal">
+        <!-- Menu items injected by JS -->
+      </div>
+
+      <!-- Services Grid -->
+      <div class="mt-20 reveal">
+        <h3 class="text-center font-playfair text-3xl font-bold text-cream mb-10">Beyond the <em class="gradient-text not-italic">Cup</em></h3>
+        <div class="grid md:grid-cols-3 gap-6">
+          <div class="card-glow rounded-2xl p-8">
+            <div class="text-4xl mb-4">🏫</div>
+            <h4 class="text-cream font-bold text-lg mb-2">Barista Masterclasses</h4>
+            <p class="text-cream/60 text-sm leading-relaxed">Hands-on workshops covering latte art, brewing methods, and flavor profiling. Beginner to professional levels available every weekend.</p>
+            <div class="mt-4 text-amber text-sm font-semibold">From ₱1,499 / session</div>
+          </div>
+          <div class="card-glow rounded-2xl p-8">
+            <div class="text-4xl mb-4">📦</div>
+            <h4 class="text-cream font-bold text-lg mb-2">Bean Subscription</h4>
+            <p class="text-cream/60 text-sm leading-relaxed">Rotating single-origin beans delivered monthly to your door. Freshly roasted within 48 hours of shipment, whole or pre-ground.</p>
+            <div class="mt-4 text-amber text-sm font-semibold">From ₱799 / month</div>
+          </div>
+          <div class="card-glow rounded-2xl p-8">
+            <div class="text-4xl mb-4">🏢</div>
+            <h4 class="text-cream font-bold text-lg mb-2">Corporate Catering</h4>
+            <p class="text-cream/60 text-sm leading-relaxed">Premium pop-up coffee stations for your events and offices. We bring the full BrewLab experience anywhere in Metro Manila.</p>
+            <div class="mt-4 text-amber text-sm font-semibold">Inquire for packages</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════
+       MISSION & VISION
+  ════════════════════════════════════ -->
+  <section id="mission" class="py-24 relative overflow-hidden">
+    <!-- Decorative circle -->
+    <div class="absolute -left-40 top-1/2 -translate-y-1/2 w-96 h-96 rounded-full border border-amber/10 opacity-30"></div>
+
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="text-center mb-16 reveal">
+        <span class="badge inline-block px-4 py-1.5 rounded-full text-amber text-xs font-semibold tracking-widest uppercase mb-4">Our Story</span>
+        <h2 class="font-playfair text-4xl md:text-5xl font-bold text-cream mb-4">Driven by <em class="gradient-text not-italic">Purpose.</em></h2>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-12 items-start reveal">
+        <!-- Mission -->
+        <div class="card-glow rounded-2xl p-10">
+          <div class="flex items-center gap-4 mb-6">
+            <div class="w-12 h-12 rounded-xl bg-amber/10 border border-amber/20 flex items-center justify-center text-amber text-xl font-bold">M</div>
+            <div>
+              <div class="text-amber font-semibold text-sm uppercase tracking-wider">Our Mission</div>
+              <h3 class="text-cream font-bold text-xl">What We Do Every Day</h3>
+            </div>
+          </div>
+          <p class="text-cream/70 leading-relaxed text-base mb-6">
+            At BrewLab Coffee, our mission is to <strong class="text-cream">democratize specialty coffee</strong> through scientific transparency and accessibility. 
+            We believe that a world-class cup of coffee shouldn't be a privilege — it should be a daily ritual available to everyone, 
+            brewed with integrity from soil to cup.
+          </p>
+          <ul class="space-y-3">
+            <li class="flex items-start gap-3 text-cream/70 text-sm">
+              <span class="text-amber mt-0.5">✦</span>
+              Source ethically from farms that practice regenerative agriculture
+            </li>
+            <li class="flex items-start gap-3 text-cream/70 text-sm">
+              <span class="text-amber mt-0.5">✦</span>
+              Educate our customers so they're empowered coffee drinkers
+            </li>
+            <li class="flex items-start gap-3 text-cream/70 text-sm">
+              <span class="text-amber mt-0.5">✦</span>
+              Minimize our environmental footprint with every operation
+            </li>
+          </ul>
+        </div>
+
+        <!-- Vision -->
+        <div class="card-glow rounded-2xl p-10">
+          <div class="flex items-center gap-4 mb-6">
+            <div class="w-12 h-12 rounded-xl bg-amber/10 border border-amber/20 flex items-center justify-center text-amber text-xl font-bold">V</div>
+            <div>
+              <div class="text-amber font-semibold text-sm uppercase tracking-wider">Our Vision</div>
+              <h3 class="text-cream font-bold text-xl">Where We're Headed</h3>
+            </div>
+          </div>
+          <p class="text-cream/70 leading-relaxed text-base mb-6">
+            We envision a future where <strong class="text-cream">every coffee interaction is an education</strong> — where the story of the bean is known, 
+            the effort of the farmer is celebrated, and the ritual of brewing is a moment of mindful pause in a fast-paced world. 
+            BrewLab aims to become Southeast Asia's leading specialty coffee innovation hub by 2030.
+          </p>
+          <ul class="space-y-3">
+            <li class="flex items-start gap-3 text-cream/70 text-sm">
+              <span class="text-amber mt-0.5">✦</span>
+              Open 20 BrewLab locations across Southeast Asia by 2030
+            </li>
+            <li class="flex items-start gap-3 text-cream/70 text-sm">
+              <span class="text-amber mt-0.5">✦</span>
+              Build a research-and-development lab for advanced brewing science
+            </li>
+            <li class="flex items-start gap-3 text-cream/70 text-sm">
+              <span class="text-amber mt-0.5">✦</span>
+              Partner with 50+ family-owned farms globally by 2028
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Values strip -->
+      <div class="mt-16 grid grid-cols-2 md:grid-cols-4 gap-4 reveal">
+        <div class="text-center p-6 bg-roast/30 rounded-2xl border border-amber/10">
+          <div class="text-3xl mb-3">🔬</div>
+          <div class="text-cream font-semibold text-sm">Scientific</div>
+          <div class="text-cream/50 text-xs mt-1">Precision in everything</div>
+        </div>
+        <div class="text-center p-6 bg-roast/30 rounded-2xl border border-amber/10">
+          <div class="text-3xl mb-3">🤝</div>
+          <div class="text-cream font-semibold text-sm">Ethical</div>
+          <div class="text-cream/50 text-xs mt-1">Fair trade, always</div>
+        </div>
+        <div class="text-center p-6 bg-roast/30 rounded-2xl border border-amber/10">
+          <div class="text-3xl mb-3">🌿</div>
+          <div class="text-cream font-semibold text-sm">Sustainable</div>
+          <div class="text-cream/50 text-xs mt-1">Planet-first approach</div>
+        </div>
+        <div class="text-center p-6 bg-roast/30 rounded-2xl border border-amber/10">
+          <div class="text-3xl mb-3">💡</div>
+          <div class="text-cream font-semibold text-sm">Curious</div>
+          <div class="text-cream/50 text-xs mt-1">Always experimenting</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════
+       INTERACTIVE GAME SECTION
+  ════════════════════════════════════ -->
+  <section id="game" class="py-24 bg-roast/20">
+    <div class="max-w-5xl mx-auto px-6">
+      <div class="text-center mb-10 reveal">
+        <span class="badge inline-block px-4 py-1.5 rounded-full text-amber text-xs font-semibold tracking-widest uppercase mb-4">Mini Game</span>
+        <h2 class="font-playfair text-4xl md:text-5xl font-bold text-cream mb-4">Catch the <em class="gradient-text not-italic">Brew!</em></h2>
+        <p class="text-cream/60 text-lg">
+          Use <kbd class="bg-roast border border-amber/30 text-amber px-2 py-0.5 rounded text-sm font-mono">← →</kbd> arrow keys or <kbd class="bg-roast border border-amber/30 text-amber px-2 py-0.5 rounded text-sm font-mono">A D</kbd> to move your cup and catch falling coffee ingredients. Avoid the splash drops!
+        </p>
+      </div>
+
+      <!-- Game UI -->
+      <div class="flex flex-col items-center gap-6 reveal">
+        <!-- Score / Lives bar -->
+        <div class="w-full max-w-2xl flex items-center justify-between bg-roast/60 border border-amber/20 rounded-2xl px-6 py-4">
+          <div class="flex items-center gap-3">
+            <span class="text-amber text-sm font-semibold uppercase tracking-wider">Score</span>
+            <span id="scoreDisplay" class="text-cream text-2xl font-bold font-mono">0</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="text-amber text-sm font-semibold uppercase tracking-wider">Level</span>
+            <span id="levelDisplay" class="text-cream text-2xl font-bold font-mono">1</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-amber text-sm font-semibold uppercase tracking-wider">Lives</span>
+            <div id="livesDisplay" class="flex gap-1 text-xl">☕☕☕</div>
+          </div>
+        </div>
+
+        <!-- Canvas -->
+        <canvas id="gameCanvas" width="560" height="480" class="w-full max-w-2xl"></canvas>
+
+        <!-- Buttons -->
+        <div class="flex gap-4">
+          <button id="startBtn" onclick="startGame()"
+            class="bg-amber hover:bg-latte text-espresso font-bold px-8 py-3 rounded-full transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-amber/30">
+            ▶ Start Game
+          </button>
+          <button id="pauseBtn" onclick="togglePause()" disabled
+            class="border border-amber/50 hover:border-amber text-cream font-medium px-8 py-3 rounded-full transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed">
+            ⏸ Pause
+          </button>
+        </div>
+
+        <!-- Mobile controls -->
+        <div class="flex gap-6 md:hidden mt-2">
+          <button id="mobileLeft"  class="w-16 h-16 rounded-2xl bg-roast border border-amber/30 text-3xl flex items-center justify-center active:bg-amber/20 select-none">◀</button>
+          <button id="mobileRight" class="w-16 h-16 rounded-2xl bg-roast border border-amber/30 text-3xl flex items-center justify-center active:bg-amber/20 select-none">▶</button>
+        </div>
+
+        <!-- High score -->
+        <p class="text-cream/40 text-sm">Best: <span id="highScore" class="text-amber font-bold">0</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════
+       FAQ
+  ════════════════════════════════════ -->
+  <section id="faq" class="py-24">
+    <div class="max-w-3xl mx-auto px-6">
+      <div class="text-center mb-16 reveal">
+        <span class="badge inline-block px-4 py-1.5 rounded-full text-amber text-xs font-semibold tracking-widest uppercase mb-4">FAQ</span>
+        <h2 class="font-playfair text-4xl md:text-5xl font-bold text-cream mb-4">Got <em class="gradient-text not-italic">Questions?</em></h2>
+        <p class="text-cream/60 text-lg">We're an open book — here's what our guests ask most.</p>
+      </div>
+
+      <div id="faqList" class="space-y-3 reveal">
+        <!-- FAQ items injected by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════
+       FOOTER
+  ════════════════════════════════════ -->
+  <footer class="bg-espresso border-t border-amber/10 py-12">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="grid md:grid-cols-4 gap-10 mb-12">
+        <!-- Brand -->
+        <div class="md:col-span-2">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-full bg-amber flex items-center justify-center">
+              <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M6 2h10l2 4H4L6 2z" fill="#1C0A00"/><rect x="5" y="6" width="12" height="10" rx="2" fill="#1C0A00"/><path d="M8 6v-1a3 3 0 016 0v1" stroke="#C87941" stroke-width="1.5" fill="none"/><circle cx="11" cy="11" r="2" fill="#C87941"/></svg>
+            </div>
+            <span class="text-xl font-bold">Brew<span class="text-amber">Lab</span> Coffee</span>
+          </div>
+          <p class="text-cream/50 text-sm leading-relaxed max-w-xs">Where scientific precision meets artisan coffee culture. Every cup, a breakthrough.</p>
+          <div class="flex gap-4 mt-5">
+            <a href="#" class="w-9 h-9 rounded-full border border-amber/20 flex items-center justify-center text-cream/50 hover:text-amber hover:border-amber transition-colors" aria-label="Instagram">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+            </a>
+            <a href="#" class="w-9 h-9 rounded-full border border-amber/20 flex items-center justify-center text-cream/50 hover:text-amber hover:border-amber transition-colors" aria-label="Facebook">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+            </a>
+            <a href="#" class="w-9 h-9 rounded-full border border-amber/20 flex items-center justify-center text-cream/50 hover:text-amber hover:border-amber transition-colors" aria-label="TikTok">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Links -->
+        <div>
+          <h4 class="text-cream font-semibold mb-4 text-sm uppercase tracking-wider">Explore</h4>
+          <ul class="space-y-2 text-cream/50 text-sm">
+            <li><a href="#about"    class="hover:text-amber transition-colors">About BrewLab</a></li>
+            <li><a href="#services" class="hover:text-amber transition-colors">Menu</a></li>
+            <li><a href="#mission"  class="hover:text-amber transition-colors">Our Story</a></li>
+            <li><a href="#game"     class="hover:text-amber transition-colors">Play the Game</a></li>
+          </ul>
+        </div>
+
+        <!-- Contact -->
+        <div>
+          <h4 class="text-cream font-semibold mb-4 text-sm uppercase tracking-wider">Visit Us</h4>
+          <ul class="space-y-3 text-cream/50 text-sm">
+            <li class="flex gap-2"><span class="text-amber">📍</span> 42 Brew St., BGC, Taguig City</li>
+            <li class="flex gap-2"><span class="text-amber">🕐</span> Mon–Sun 7:00 AM – 10:00 PM</li>
+            <li class="flex gap-2"><span class="text-amber">📞</span> +63 912 BREW LAB</li>
+            <li class="flex gap-2"><span class="text-amber">✉️</span> hello@brewlabcoffee.ph</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="border-t border-amber/10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <p class="text-cream/30 text-sm">© 2026 BrewLab Coffee. All rights reserved.</p>
+        <p class="text-cream/20 text-xs">Precision brewed. Purpose driven.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ════════════════════════════════════
+       JAVASCRIPT — Menu, FAQ, Game, Utils
+  ════════════════════════════════════ -->
+  <script>
+  // ── Mobile menu ──────────────────────────────
+  document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+    const m = document.getElementById('mobileMenu');
+    m.classList.toggle('hidden');
+  });
+  function closeMobileMenu() { document.getElementById('mobileMenu').classList.add('hidden'); }
+
+  // ── Scroll reveal ──────────────────────────────
+  const revealEls = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.12 });
+  revealEls.forEach(el => observer.observe(el));
+
+  // ── Menu data ──────────────────────────────────
+  const menuItems = [
+    { name: 'Precision Espresso', category: 'espresso', price: '₱120', desc: 'Single-dose, 9-bar extraction. Notes of dark chocolate & toasted walnut.', emoji: '☕' },
+    { name: 'LabLatte',           category: 'espresso', price: '₱160', desc: 'Double shot with micro-foamed oat milk & a rosetta of latte art.', emoji: '🥛' },
+    { name: 'Cortado Formula',    category: 'espresso', price: '₱145', desc: 'Equal parts espresso & steamed milk. Balanced, bold, beautiful.', emoji: '⚗️' },
+    { name: 'Nitrogen Cold Brew', category: 'cold',     price: '₱195', desc: '24-hour steep, nitrogen-charged for a silky, Guinness-like cascade.', emoji: '🧪' },
+    { name: 'Cold Brew Reactor',  category: 'cold',     price: '₱175', desc: 'Slow-drip over volcanic stone ice. Surprisingly complex and crisp.', emoji: '🧊' },
+    { name: 'Iced Specimen',      category: 'cold',     price: '₱165', desc: 'Flash-chilled espresso over Himalayan salt ice. Intense & refreshing.', emoji: '🔬' },
+    { name: 'V60 Hypothesis',     category: 'pour',     price: '₱185', desc: 'Ethiopian Yirgacheffe. Bright floral notes, berry sweetness, clean finish.', emoji: '🌸' },
+    { name: 'Chemex Theory',      category: 'pour',     price: '₱190', desc: 'Colombian Huila. Caramel, stone fruit, and a tea-like clarity.', emoji: '🍑' },
+    { name: 'Siphon Experiment',  category: 'pour',     price: '₱220', desc: 'Theatrical full-immersion brew. Guatemalan Antigua — chocolatey & smooth.', emoji: '🔭' },
+    { name: 'Avocado Toast',      category: 'food',     price: '₱175', desc: 'Sourdough, smashed avo, poached egg, chili flakes & microgreens.', emoji: '🥑' },
+    { name: 'Lab Brownie',        category: 'food',     price: '₱110', desc: 'Espresso-spiked dark chocolate brownie. Dense, fudgy, dangerously good.', emoji: '🍫' },
+    { name: 'Croissant Specimen', category: 'food',     price: '₱135', desc: 'Butter-laminated, baked fresh daily. Plain or almond cream filled.', emoji: '🥐' },
+  ];
+
+  let activeCategory = 'all';
+
+  function filterMenu(cat) {
+    activeCategory = cat;
+    document.querySelectorAll('.menu-tab').forEach(btn => {
+      const isActive = btn.dataset.tab === cat;
+      btn.classList.toggle('active-tab', isActive);
+      btn.classList.toggle('bg-amber/10', isActive);
+      btn.classList.toggle('text-amber', isActive);
+      btn.classList.toggle('border-amber/40', isActive);
+      btn.classList.toggle('text-cream/60', !isActive);
+      btn.classList.toggle('border-cream/20', !isActive);
+    });
+    renderMenu();
+  }
+
+  function renderMenu() {
+    const grid = document.getElementById('menuGrid');
+    const filtered = activeCategory === 'all' ? menuItems : menuItems.filter(i => i.category === activeCategory);
+    grid.innerHTML = filtered.map(item => `
+      <div class="card-glow rounded-2xl p-6 flex flex-col gap-3">
+        <div class="text-4xl">${item.emoji}</div>
+        <div class="flex items-start justify-between gap-2">
+          <h4 class="text-cream font-bold text-base leading-snug">${item.name}</h4>
+          <span class="text-amber font-bold text-sm whitespace-nowrap">${item.price}</span>
+        </div>
+        <p class="text-cream/55 text-sm leading-relaxed flex-1">${item.desc}</p>
+        <button class="mt-2 w-full py-2.5 rounded-xl bg-amber/10 hover:bg-amber/20 border border-amber/20 hover:border-amber/50 text-amber text-sm font-semibold transition-all">
+          Add to Order
+        </button>
+      </div>
+    `).join('');
+  }
+  renderMenu();
+
+  // ── FAQ data ────────────────────────────────────
+  const faqs = [
+    { q: 'What makes BrewLab different from other coffee shops?',
+      a: 'We combine hospitality-grade service with food-science rigor. Every variable in our brewing process is dialed in — from water mineral content to grind particle size — ensuring your cup is consistently extraordinary, not just occasionally good.' },
+    { q: 'Are your beans ethically sourced?',
+      a: 'Absolutely. We work exclusively with direct-trade, Rainforest Alliance-certified farms. We visit each partner farm annually, pay above-market green coffee prices, and publish transparent sourcing reports on our website.' },
+    { q: 'Do you offer dairy-free or vegan options?',
+      a: 'Yes! We carry oat, almond, soy, and macadamia milk alternatives at no extra charge. Our food menu also features vegan-friendly items marked clearly on the board.' },
+    { q: 'What is the Bean Subscription and how does it work?',
+      a: 'Our monthly subscription delivers freshly-roasted single-origin coffee to your door. You choose your frequency (monthly/bi-weekly), preferred grind (whole bean, drip, espresso, AeroPress), and we rotate origins seasonally so you always discover something new.' },
+    { q: 'Can I host events or book the Tasting Lab?',
+      a: 'Yes — our Tasting Lab seats up to 16 guests and is perfect for corporate team-building, private cupping sessions, or intimate gatherings. Contact us at hello@brewlabcoffee.ph to check availability and packages.' },
+    { q: 'How do I join a Barista Masterclass?',
+      a: 'Classes run every Saturday and Sunday. Beginners\' sessions cover latte art and brew ratios (3 hours, ₱1,499), while advanced sessions dive into roast profiling and sensory analysis (5 hours, ₱2,499). Book via our Instagram or email us directly.' },
+    { q: 'Is there Wi-Fi and a co-working area?',
+      a: 'We have dedicated co-working tables with high-speed fiber Wi-Fi (100+ Mbps), power outlets at every seat, and an optional quiet zone section. Laptop users are always welcome — we only ask that you order something every 2 hours during peak times.' },
+  ];
+
+  const faqList = document.getElementById('faqList');
+  faqs.forEach((faq, i) => {
+    const div = document.createElement('div');
+    div.className = 'faq-item card-glow rounded-2xl overflow-hidden cursor-pointer';
+    div.innerHTML = `
+      <button class="w-full flex items-center justify-between gap-4 px-6 py-5 text-left" onclick="toggleFaq(${i})" id="faq-btn-${i}">
+        <span class="text-cream font-semibold text-sm md:text-base leading-snug">${faq.q}</span>
+        <svg class="faq-chevron w-5 h-5 text-amber flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+        </svg>
+      </button>
+      <div class="faq-answer px-6 pb-5">
+        <p class="text-cream/60 text-sm leading-relaxed">${faq.a}</p>
+      </div>
+    `;
+    faqList.appendChild(div);
+  });
+
+  function toggleFaq(i) {
+    const items = document.querySelectorAll('.faq-item');
+    items.forEach((item, idx) => {
+      if (idx === i) item.classList.toggle('open');
+      else item.classList.remove('open');
+    });
+  }
+
+  // ══════════════════════════════════════════════
+  //  🎮  BREW CATCH GAME — Vanilla JS
+  // ══════════════════════════════════════════════
+  const canvas  = document.getElementById('gameCanvas');
+  const ctx     = canvas.getContext('2d');
+  const W = canvas.width;
+  const H = canvas.height;
+
+  let gameState  = 'idle'; // idle | playing | paused | gameover
+  let score      = 0;
+  let lives      = 3;
+  let level      = 1;
+  let highScore  = 0;
+  let animId     = null;
+  let lastTime   = 0;
+  let dropTimer  = 0;
+  let dropInterval = 1400; // ms between drops
+  let gameSpeed  = 1;
+
+  // ── Cup (player) ──────────
+  const cup = { x: W/2, y: H - 60, w: 70, h: 50, speed: 320, dx: 0 };
+
+  // ── Falling items ──────────
+  let items = [];
+  const GOOD_ITEMS = [
+    { emoji: '☕', label:'espresso', pts: 10, color:'#C87941' },
+    { emoji: '🫘', label:'bean',     pts: 15, color:'#8B4513' },
+    { emoji: '🥛', label:'milk',     pts: 8,  color:'#D4A96A' },
+    { emoji: '✨', label:'star',     pts: 25, color:'#FFD700' },
+  ];
+  const BAD_ITEMS = [
+    { emoji: '💧', label:'water',  pts: -20, color:'#6EC6FF' },
+    { emoji: '💦', label:'splash', pts: -15, color:'#A0D8FF' },
+  ];
+
+  // ── Particles ──────────────
+  let particles = [];
+
+  // ── Keys ───────────────────
+  const keys = {};
+  document.addEventListener('keydown', e => {
+    keys[e.code] = true;
+    if (['ArrowLeft','ArrowRight','KeyA','KeyD'].includes(e.code)) e.preventDefault();
+  });
+  document.addEventListener('keyup', e => { keys[e.code] = false; });
+
+  // Mobile buttons
+  document.getElementById('mobileLeft').addEventListener('mousedown',  () => { keys['ArrowLeft']  = true; });
+  document.getElementById('mobileLeft').addEventListener('mouseup',    () => { keys['ArrowLeft']  = false; });
+  document.getElementById('mobileLeft').addEventListener('touchstart', () => { keys['ArrowLeft']  = true; });
+  document.getElementById('mobileLeft').addEventListener('touchend',   () => { keys['ArrowLeft']  = false; });
+  document.getElementById('mobileRight').addEventListener('mousedown',  () => { keys['ArrowRight'] = true; });
+  document.getElementById('mobileRight').addEventListener('mouseup',    () => { keys['ArrowRight'] = false; });
+  document.getElementById('mobileRight').addEventListener('touchstart', () => { keys['ArrowRight'] = true; });
+  document.getElementById('mobileRight').addEventListener('touchend',   () => { keys['ArrowRight'] = false; });
+
+  // ── Functions ──────────────
+  function startGame() {
+    score = 0; lives = 3; level = 1; gameSpeed = 1;
+    items = []; particles = [];
+    cup.x = W/2; cup.dx = 0;
+    dropTimer = 0; dropInterval = 1400;
+    gameState = 'playing';
+    document.getElementById('startBtn').disabled = true;
+    document.getElementById('pauseBtn').disabled = false;
+    updateHUD();
+    cancelAnimationFrame(animId);
+    lastTime = performance.now();
+    animId = requestAnimationFrame(gameLoop);
+  }
+
+  function togglePause() {
+    if (gameState === 'playing') {
+      gameState = 'paused';
+      document.getElementById('pauseBtn').textContent = '▶ Resume';
+    } else if (gameState === 'paused') {
+      gameState = 'playing';
+      document.getElementById('pauseBtn').textContent = '⏸ Pause';
+      lastTime = performance.now();
+      animId = requestAnimationFrame(gameLoop);
+    }
+  }
+
+  function updateHUD() {
+    document.getElementById('scoreDisplay').textContent = score;
+    document.getElementById('levelDisplay').textContent = level;
+    const hearts = ['☕','☕','☕'].map((h,i) => i < lives ? h : '🫙').join('');
+    document.getElementById('livesDisplay').textContent = hearts;
+    if (score > highScore) {
+      highScore = score;
+      document.getElementById('highScore').textContent = highScore;
+    }
+  }
+
+  function spawnItem() {
+    const isBad = Math.random() < 0.22 + level * 0.02;
+    const pool   = isBad ? BAD_ITEMS : GOOD_ITEMS;
+    const tmpl   = pool[Math.floor(Math.random() * pool.length)];
+    const margin = 30;
+    items.push({
+      x:      margin + Math.random() * (W - margin*2),
+      y:      -30,
+      r:      20,
+      speed:  (90 + Math.random() * 60) * gameSpeed,
+      ...tmpl,
+    });
+  }
+
+  function spawnParticle(x, y, color, count = 8) {
+    for (let i = 0; i < count; i++) {
+      const angle = (Math.PI * 2 / count) * i + Math.random() * 0.5;
+      const speed = 60 + Math.random() * 100;
+      particles.push({
+        x, y, color,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        life: 1,
+        r: 3 + Math.random() * 4,
+      });
+    }
+  }
+
+  function gameLoop(ts) {
+    if (gameState !== 'playing') return;
+    const dt = Math.min((ts - lastTime) / 1000, 0.05);
+    lastTime = ts;
+
+    // ── Level progression ──
+    const newLevel = Math.floor(score / 150) + 1;
+    if (newLevel > level) {
+      level = newLevel;
+      gameSpeed = 1 + (level - 1) * 0.22;
+      dropInterval = Math.max(500, 1400 - (level - 1) * 120);
+    }
+
+    // ── Move cup ──
+    cup.dx = 0;
+    if (keys['ArrowLeft']  || keys['KeyA']) cup.dx = -cup.speed;
+    if (keys['ArrowRight'] || keys['KeyD']) cup.dx =  cup.speed;
+    cup.x += cup.dx * dt;
+    cup.x = Math.max(cup.w/2, Math.min(W - cup.w/2, cup.x));
+
+    // ── Spawn items ──
+    dropTimer += dt * 1000;
+    if (dropTimer >= dropInterval) { spawnItem(); dropTimer = 0; }
+
+    // ── Update items ──
+    items = items.filter(item => {
+      item.y += item.speed * dt;
+
+      // Catch check
+      if (
+        item.y + item.r > cup.y &&
+        item.y - item.r < cup.y + cup.h &&
+        item.x > cup.x - cup.w/2 - item.r &&
+        item.x < cup.x + cup.w/2 + item.r
+      ) {
+        score = Math.max(0, score + item.pts);
+        if (item.pts < 0) { lives--; spawnParticle(item.x, item.y, '#6EC6FF', 6); }
+        else               { spawnParticle(item.x, item.y, item.color, 10); }
+        updateHUD();
+        if (lives <= 0) { gameOver(); return false; }
+        return false;
+      }
+
+      // Missed good item
+      if (item.y > H + 30) {
+        if (item.pts > 0) { lives--; updateHUD(); if (lives <= 0) { gameOver(); return false; } }
+        return false;
+      }
+      return true;
+    });
+
+    // ── Update particles ──
+    particles = particles.filter(p => {
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 200 * dt; // gravity
+      p.life -= dt * 2;
+      return p.life > 0;
+    });
+
+    // ── Draw ──
+    drawScene();
+    animId = requestAnimationFrame(gameLoop);
+  }
+
+  function drawScene() {
+    ctx.clearRect(0, 0, W, H);
+
+    // Background grid lines
+    ctx.strokeStyle = 'rgba(200,121,65,0.04)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < W; x += 40) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+    for (let y = 0; y < H; y += 40) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+
+    // Particles
+    particles.forEach(p => {
+      ctx.globalAlpha = p.life;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+
+    // Falling items
+    items.forEach(item => {
+      ctx.font = `${item.r * 1.6}px serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(item.emoji, item.x, item.y);
+    });
+
+    // Cup body
+    const cx = cup.x, cy = cup.y;
+    const cw = cup.w, ch = cup.h;
+
+    // Glow under cup
+    const grd = ctx.createRadialGradient(cx, cy+ch/2, 2, cx, cy+ch/2, cw);
+    grd.addColorStop(0, 'rgba(200,121,65,0.35)');
+    grd.addColorStop(1, 'rgba(200,121,65,0)');
+    ctx.fillStyle = grd;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy+ch-4, cw*0.7, 10, 0, 0, Math.PI*2);
+    ctx.fill();
+
+    // Cup trapezoid
+    ctx.fillStyle = '#3B1A08';
+    ctx.strokeStyle = '#C87941';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(cx - cw/2 + 5, cy);
+    ctx.lineTo(cx + cw/2 - 5, cy);
+    ctx.lineTo(cx + cw/2 - 10, cy + ch);
+    ctx.lineTo(cx - cw/2 + 10, cy + ch);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // Cup rim ellipse
+    ctx.fillStyle = '#2a1005';
+    ctx.strokeStyle = '#C87941';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, cw/2 - 5, 9, 0, 0, Math.PI*2);
+    ctx.fill(); ctx.stroke();
+
+    // Coffee surface inside
+    ctx.fillStyle = '#5C2E0A';
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, cw/2 - 10, 6, 0, 0, Math.PI*2);
+    ctx.fill();
+
+    // Handle
+    ctx.strokeStyle = '#C87941';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.arc(cx + cw/2 - 5, cy + ch/2, 16, -Math.PI/2, Math.PI/2);
+    ctx.stroke();
+
+    // Overlay for pause / gameover / idle
+    if (gameState === 'idle' || gameState === 'paused' || gameState === 'gameover') {
+      ctx.fillStyle = 'rgba(28,10,0,0.75)';
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.fillStyle = '#F5E6D3';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      if (gameState === 'idle') {
+        ctx.font = 'bold 28px Outfit, sans-serif';
+        ctx.fillText('☕ Brew Catch!', W/2, H/2 - 40);
+        ctx.font = '16px Outfit, sans-serif';
+        ctx.fillStyle = 'rgba(245,230,211,0.6)';
+        ctx.fillText('Catch coffee ingredients to score.', W/2, H/2);
+        ctx.fillText('Avoid water drops!', W/2, H/2 + 28);
+        ctx.fillStyle = '#C87941';
+        ctx.font = 'bold 15px Outfit, sans-serif';
+        ctx.fillText('Press ▶ Start Game to begin', W/2, H/2 + 70);
+      } else if (gameState === 'paused') {
+        ctx.font = 'bold 30px Outfit, sans-serif';
+        ctx.fillText('⏸ Paused', W/2, H/2 - 20);
+        ctx.font = '16px Outfit, sans-serif';
+        ctx.fillStyle = 'rgba(245,230,211,0.6)';
+        ctx.fillText('Press ▶ Resume to continue', W/2, H/2 + 20);
+      } else if (gameState === 'gameover') {
+        ctx.font = 'bold 32px Outfit, sans-serif';
+        ctx.fillStyle = '#C87941';
+        ctx.fillText('Cups Empty! ☕', W/2, H/2 - 60);
+        ctx.fillStyle = '#F5E6D3';
+        ctx.font = 'bold 20px Outfit, sans-serif';
+        ctx.fillText(`Score: ${score}`, W/2, H/2 - 20);
+        if (score >= highScore && score > 0) {
+          ctx.fillStyle = '#FFD700';
+          ctx.font = 'bold 16px Outfit, sans-serif';
+          ctx.fillText('🏆 New High Score!', W/2, H/2 + 15);
+        }
+        ctx.fillStyle = 'rgba(245,230,211,0.6)';
+        ctx.font = '15px Outfit, sans-serif';
+        ctx.fillText('Press ▶ Start Game to play again', W/2, H/2 + 55);
+      }
+    }
+  }
+
+  function gameOver() {
+    gameState = 'gameover';
+    cancelAnimationFrame(animId);
+    document.getElementById('startBtn').disabled = false;
+    document.getElementById('pauseBtn').disabled = true;
+    document.getElementById('pauseBtn').textContent = '⏸ Pause';
+    drawScene();
+  }
+
+  // Initial draw
+  drawScene();
+
+  // ── Navbar scroll behavior ──────────────
+  window.addEventListener('scroll', () => {
+    const nav = document.getElementById('navbar');
+    if (window.scrollY > 50) nav.classList.add('shadow-xl','shadow-espresso/50');
+    else nav.classList.remove('shadow-xl','shadow-espresso/50');
+  });
+  </script>
+</body>
+</html>
